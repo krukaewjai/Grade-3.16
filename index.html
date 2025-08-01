@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฝึกหัดการบวกเลข</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --correct-color: #28a745;
+            --incorrect-color: #dc3545;
+            --border-color: #dee2e6;
+            --background-image: url('https://lh5.googleusercontent.com/d/124vVXNGqcV1SOfh7rtDFghp1CHL13JUg');
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            font-size: 1.2rem;
+            color: #333;
+            background-image: url('https://lh5.googleusercontent.com/d/124vVXNGqcV1SOfh7rtDFghp1CHL13JUg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #worksheet-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 800px;
+            max-width: 100%;
+        }
+
+        .header-title {
+            color: #d9534f;
+            font-size: 2rem;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 0;
+        }
+
+        .header-subtitle {
+            background-color: #5cb85c;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+
+        #user-info {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        #user-info .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        #user-info input {
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 0.3rem 0.6rem;
+            font-family: 'Kanit', sans-serif;
+        }
+
+        #problems-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .problem {
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            background-color: var(--background-color);
+        }
+        
+        /* --- NEW CSS FOR ALIGNMENT --- */
+        .calculation-wrapper {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 1rem;
+        }
+        
+        .calculation-area {
+            font-family: 'Sarabun', monospace;
+            font-size: 1.6rem;
+            font-weight: 500;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .calculation-area .line {
+            display: flex;
+            justify-content: flex-end;
+            height: 1.5em; /* Set fixed height for each line */
+        }
+        
+        .calculation-area .line span {
+            display: inline-block;
+            width: 1ch; /* Set width to one character */
+            text-align: center;
+            margin: 0 0.3em; /* Horizontal space between digits */
+        }
+        
+        .calculation-area .answer-input {
+            font-family: 'Sarabun', monospace;
+            font-weight: 500;
+            font-size: 1.6rem;
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: right;
+            outline: none;
+            padding: 0;
+            margin: 0;
+            letter-spacing: 0.6em; /* Crucial for aligning input text */
+            padding-right: 0.3em; /* Align with the rightmost digit */
+        }
+
+        .operator {
+            font-size: 1.6rem;
+            font-family: 'Sarabun', monospace;
+            padding-left: 0.5rem;
+            line-height: 2.5; /* Align vertically with second number */
+        }
+
+        .calculation-area hr {
+            width: 100%;
+            border: 0;
+            border-top: 2px solid black;
+            margin: 0.2em 0;
+        }
+        /* --- END OF NEW CSS --- */
+
+        .final-answer-group {
+            font-size: 1.2rem;
+            margin-top: 1rem;
+        }
+        
+        .final-answer-group .thai-input {
+            border: none;
+            border-bottom: 1px solid black;
+            font-family: 'Kanit', sans-serif;
+            font-size: inherit;
+            margin-left: 0.5rem;
+            width: 150px;
+            background: transparent;
+            outline: none;
+        }
+
+        .answer-input.correct, .thai-input.correct {
+            border-bottom-color: var(--correct-color);
+            color: var(--correct-color);
+        }
+        .answer-input.incorrect, .thai-input.incorrect {
+            border-bottom-color: var(--incorrect-color);
+            color: var(--incorrect-color);
+        }
+
+        #controls { text-align: center; margin-top: 2.5rem; }
+
+        #controls button {
+            font-family: 'Kanit', sans-serif;
+            font-size: 1.1rem;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            color: white;
+            margin: 0 0.5rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        #checkBtn { background-color: #0275d8; }
+        #checkBtn:hover { background-color: #025aa5; }
+        
+        #saveBtn { background-color: #5cb85c; }
+        #saveBtn:hover { background-color: #458d45; }
+
+        #score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 500;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 850px) {
+            body { padding: 1rem; }
+            #worksheet-container { padding: 1.5rem; }
+            #problems-grid { grid-template-columns: 1fr; }
+            #user-info { flex-direction: column; gap: 0.5rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="worksheet-container">
+    <h1 class="header-title">การบวกจำนวนที่มีผลบวกไม่เกิน 100,000</h1>
+    <p><span class="header-subtitle">การบวกจำนวนสองจำนวนที่มีผลบวกไม่เกิน 100,000</span></p>
+    <p><strong>แสดงวิธีหาผลบวกที่ไม่มีการทดในแต่ละข้อ</strong></p>
+
+    <div id="user-info">
+        <div class="input-group">
+            <label for="student-name">ชื่อ-นามสกุล:</label>
+            <input type="text" id="student-name" placeholder="เด็กดี ตั้งใจเรียน">
+        </div>
+        <div class="input-group">
+            <label for="student-id">เลขที่:</label>
+            <input type="text" id="student-id" size="5" placeholder="99">
+        </div>
+    </div>
+
+    <div id="problems-grid">
+        <div class="problem" data-problem-id="1">
+            <p>1. 1,745 + 1,204 = </p>
+            <div class="calculation-wrapper">
+                <div class="calculation-area">
+                    <div class="line"><span></span><span>1</span><span>7</span><span>4</span><span>5</span></div>
+                    <div class="line"><span></span><span>1</span><span>2</span><span>0</span><span>4</span></div>
+                    <hr>
+                    <input type="text" class="answer-input" maxlength="5">
+                </div>
+                <div class="operator">+</div>
+            </div>
+            <div class="final-answer-group">ตอบ <input type="text" class="thai-input"></div>
+        </div>
+
+        <div class="problem" data-problem-id="2">
+            <p>2. 3,456 + 2,122 = </p>
+             <div class="calculation-wrapper">
+                <div class="calculation-area">
+                    <div class="line"><span></span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+                    <div class="line"><span></span><span>2</span><span>1</span><span>2</span><span>2</span></div>
+                    <hr>
+                    <input type="text" class="answer-input" maxlength="5">
+                </div>
+                <div class="operator">+</div>
+            </div>
+            <div class="final-answer-group">ตอบ <input type="text" class="thai-input"></div>
+        </div>
+
+        <div class="problem" data-problem-id="3">
+            <p>3. 10,652 + 7,142 = </p>
+             <div class="calculation-wrapper">
+                <div class="calculation-area">
+                    <div class="line"><span>1</span><span>0</span><span>6</span><span>5</span><span>2</span></div>
+                    <div class="line"><span></span><span>7</span><span>1</span><span>4</span><span>2</span></div>
+                    <hr>
+                    <input type="text" class="answer-input" maxlength="5">
+                </div>
+                <div class="operator">+</div>
+            </div>
+            <div class="final-answer-group">ตอบ <input type="text" class="thai-input"></div>
+        </div>
+
+        <div class="problem" data-problem-id="4">
+            <p>4. 24,069 + 13,910 = </p>
+             <div class="calculation-wrapper">
+                <div class="calculation-area">
+                    <div class="line"><span>2</span><span>4</span><span>0</span><span>6</span><span>9</span></div>
+                    <div class="line"><span>1</span><span>3</span><span>9</span><span>1</span><span>0</span></div>
+                    <hr>
+                    <input type="text" class="answer-input" maxlength="5">
+                </div>
+                <div class="operator">+</div>
+            </div>
+            <div class="final-answer-group">ตอบ <input type="text" class="thai-input"></div>
+        </div>
+
+        <div class="problem" data-problem-id="5">
+            <p>5. 54,120 + 21,773 = </p>
+             <div class="calculation-wrapper">
+                <div class="calculation-area">
+                    <div class="line"><span>5</span><span>4</span><span>1</span><span>2</span><span>0</span></div>
+                    <div class="line"><span>2</span><span>1</span><span>7</span><span>7</span><span>3</span></div>
+                    <hr>
+                    <input type="text" class="answer-input" maxlength="5">
+                </div>
+                <div class="operator">+</div>
+            </div>
+            <div class="final-answer-group">ตอบ <input type="text" class="thai-input"></div>
+        </div>
+
+        <div class="problem" data-problem-id="6">
+            <p>6. 56,354 + 42,313 = </p>
+             <div class="calculation-wrapper">
+                <div class="calculation-area">
+                    <div class="line"><span>5</span><span>6</span><span>3</span><span>5</span><span>4</span></div>
+                    <div class="line"><span>4</span><span>2</span><span>3</span><span>1</span><span>3</span></div>
+                    <hr>
+                    <input type="text" class="answer-input" maxlength="5">
+                </div>
+                <div class="operator">+</div>
+            </div>
+            <div class="final-answer-group">ตอบ <input type="text" class="thai-input"></div>
+        </div>
+    </div>
+
+    <div id="controls">
+        <button id="checkBtn">ตรวจคำตอบ</button>
+        <button id="saveBtn">Save เป็นรูปภาพ</button>
+    </div>
+
+    <div id="score-display">
+        คะแนนที่ได้: <span id="score">- / 6</span>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const checkBtn = document.getElementById('checkBtn');
+        const saveBtn = document.getElementById('saveBtn');
+
+        const correctAnswers = {
+            1: { sum: "2949", thai: "๒,๙๔๙" },
+            2: { sum: "5578", thai: "๕,๕๗๘" },
+            3: { sum: "17794", thai: "๑๗,๗๙๔" },
+            4: { sum: "37979", thai: "๓๗,๙๗๙" },
+            5: { sum: "75893", thai: "๗๕,๘๙๓" },
+            6: { sum: "98667", thai: "๙๘,๖๖๗" }
+        };
+
+        const normalize = (str) => str.replace(/[\s,]/g, '');
+
+        checkBtn.addEventListener('click', () => {
+            let totalScore = 0;
+            const problems = document.querySelectorAll('.problem');
+
+            problems.forEach(problem => {
+                const problemId = problem.dataset.problemId;
+                const solution = correctAnswers[problemId];
+
+                const sumInput = problem.querySelector('.answer-input');
+                const thaiInput = problem.querySelector('.thai-input');
+
+                const userSum = normalize(sumInput.value);
+                const correctSum = normalize(solution.sum);
+                const userThai = normalize(thaiInput.value);
+                const correctThai = normalize(solution.thai);
+
+                let isSumCorrect = false;
+                let isThaiCorrect = false;
+
+                if (userSum === correctSum) {
+                    isSumCorrect = true;
+                    sumInput.classList.add('correct');
+                    sumInput.classList.remove('incorrect');
+                } else {
+                    sumInput.classList.add('incorrect');
+                    sumInput.classList.remove('correct');
+                }
+
+                if (userThai === correctThai) {
+                    isThaiCorrect = true;
+                    thaiInput.classList.add('correct');
+                    thaiInput.classList.remove('incorrect');
+                } else {
+                    thaiInput.classList.add('incorrect');
+                    thaiInput.classList.remove('correct');
+                }
+
+                if (isSumCorrect && isThaiCorrect) {
+                    totalScore++;
+                }
+            });
+
+            document.getElementById('score').textContent = `${totalScore} / 6`;
+        });
+
+        saveBtn.addEventListener('click', () => {
+            const worksheet = document.getElementById('worksheet-container');
+            const originalButtonText = saveBtn.textContent;
+            saveBtn.textContent = 'กำลังบันทึก...';
+            saveBtn.disabled = true;
+
+            html2canvas(worksheet, {
+                 scale: 2,
+                 useCORS: true 
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `แบบฝึกหัด-${document.getElementById('student-name').value || 'นักเรียน'}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                saveBtn.textContent = originalButtonText;
+                saveBtn.disabled = false;
+            }).catch(err => {
+                console.error("Oops, something went wrong!", err);
+                alert("เกิดข้อผิดพลาดในการบันทึกรูปภาพ");
+                saveBtn.textContent = originalButtonText;
+                saveBtn.disabled = false;
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
